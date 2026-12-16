@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/format.ts","./src/main.tsx","./src/components/GraficoAbanico.tsx","./src/components/Pestanas.tsx","./src/data/demo.ts","./src/data/fuente.ts","./src/engine/engine.test.ts","./src/engine/index.ts","./src/engine/rules.ts","./src/engine/simulate.ts","./src/engine/types.ts"],"version":"5.6.3"}

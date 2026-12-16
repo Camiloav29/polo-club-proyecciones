@@ -1,6 +1,7 @@
-# Prompt para Jules
+# Plan de trabajo
 
-Copia y pega lo siguiente en Jules, apuntando a este repositorio.
+> Jules dejó de recibir trabajo nuevo (solo lectura hasta el 31 de diciembre de 2026). Este plan lo sigue el equipo directamente.
+> **Cambio de plataforma:** el destino final es **SharePoint** (ver `docs/SHAREPOINT.md`). La fase 1 ya está hecha en `app/`.
 
 ---
 
