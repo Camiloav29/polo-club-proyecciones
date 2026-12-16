@@ -1,0 +1,7 @@
+# Nunca subir datos reales de socios
+*.xlsx
+*.xlsm
+*.xls
+/data/
+.env
+node_modules/

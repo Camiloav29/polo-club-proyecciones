@@ -1,0 +1,445 @@
+<title>Proyección de derechos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a board-room planning tool for the junta of a polo club
+   IDEA the club's own pitch: deep turf green field, white chalk lines, saddle-leather accent
+   PICTURE a large fan chart of the next 10 years (P10–P90 band, P50 line, chalk "minimum" line)
+   COLOUR white ground, turf green #14532d field, leather #b7791f accent, risk red #c2362b
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: green header band with finding; chart (2/3) beside sticky controls (1/3); tabs below. phone: title, chart, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1411);--ink:light-dark(#111a15,#e8efe9);--mut:light-dark(#53605a,#9fb0a6);--line:light-dark(#dfe5e1,#26332c);--panel:light-dark(#f4f7f5,#141e19);--turf:light-dark(#14532d,#1f6b3d);--turf2:light-dark(#d9eadf,#1b3326);--band:light-dark(#9cc9ad,#2f6b47);--lea:light-dark(#b7791f,#e0a64a);--red:light-dark(#c2362b,#ff7a6b);--chalk:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+header{background:var(--turf);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:26px;background-image:repeating-linear-gradient(90deg,transparent 0 120px,rgba(255,255,255,.05) 120px 240px)}
+h1{font:800 clamp(30px,4vw,46px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{opacity:.85;margin:.4rem 0 0;font-size:14px}
+.finding{font:600 clamp(17px,1.8vw,21px)/1.35 Archivo,sans-serif;margin:16px 0 0;max-width:62ch}
+.finding b{color:#ffd88a}
+.demo{display:inline-block;margin-top:12px;font-size:13px;background:rgba(255,255,255,.14);border-radius:6px;padding:3px 9px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:20px}
+.kpi{background:var(--bg);padding:12px 14px}
+.kpi .l{font-size:13px;color:var(--mut)}
+.kpi .v{font:800 26px/1.1 Archivo,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.kpi .r{font-size:13px;color:var(--mut);white-space:nowrap}
+.kpi .d{font-size:13px;font-weight:600}
+.up{color:var(--turf)}.dn{color:var(--red)}
+.main{display:grid;gap:20px;margin-top:20px;align-items:start}
+@media(min-width:940px){.main{grid-template-columns:minmax(0,1fr) 340px}.ctrl{position:sticky;top:12px;align-self:start}}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px}
+.chead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.chead h2{font:700 18px/1.2 Archivo,sans-serif;margin:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);font:500 14px Inter;padding:8px 12px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--turf);color:#fff}
+.fig{position:relative;height:clamp(300px,44vw,470px);margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin-top:6px}
+.leg i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.ctrl h3{font:700 15px Archivo,sans-serif;margin:16px 0 6px}
+.ctrl h3:first-child{margin-top:0}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;font:500 14px Inter;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--turf)}
+.btn.on{background:var(--turf);border-color:var(--turf);color:#fff}
+.btn.pri{background:var(--lea);border-color:var(--lea);color:#fff}
+.sl{margin:6px 0}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.sl output{font-weight:600;white-space:nowrap}
+.sl small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+input[type=range]{width:100%;accent-color:var(--turf);height:28px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.tabs{margin-top:28px;border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto}
+.tabs button{border:0;background:transparent;color:var(--mut);font:600 14px Inter;padding:12px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--lea)}
+.pane{padding:18px 0 40px}
+.pane h2{font:700 20px/1.25 Archivo,sans-serif;margin:0 0 4px}
+.pane p.note{color:var(--mut);margin:0 0 14px;max-width:80ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);border-bottom:1px solid var(--ink);padding:8px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;border-radius:20px;padding:1px 8px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.cF{background:color-mix(in srgb,var(--lea) 20%,transparent);color:var(--lea)}
+.cM{background:var(--turf2);color:var(--turf)}
+.resp{display:inline-flex;gap:4px}
+.resp button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;font:600 13px Inter;padding:5px 8px;cursor:pointer;min-width:34px;min-height:32px}
+.resp button.on{background:var(--turf);color:#fff;border-color:var(--turf)}
+.resp button.on.no{background:var(--red);border-color:var(--red)}
+.bar{height:12px;border-radius:3px;background:var(--lea)}
+.grid2{display:grid;gap:20px}
+@media(min-width:860px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.yb{display:grid;grid-template-columns:44px minmax(0,1fr) 60px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.yb .s{display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--panel)}
+details.fam{border-bottom:1px solid var(--line)}
+details.fam summary{cursor:pointer;padding:10px 4px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+details.fam summary b{font-weight:600}
+.mem{display:grid;grid-template-columns:minmax(0,2fr) 70px 90px minmax(0,1.4fr);gap:8px;align-items:center;padding:6px 4px 6px 18px;font-size:14px;border-top:1px dashed var(--line)}
+input[type=search],input[type=number],select{font:16px Inter;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.calc{display:grid;gap:14px}
+@media(min-width:760px){.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.big{font:800 clamp(30px,4vw,44px)/1.1 Archivo,sans-serif;letter-spacing:-.02em}
+.learn{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(16em,1fr))}
+.meter{height:14px;background:var(--panel);border-radius:7px;position:relative;margin:8px 0}
+.meter span{position:absolute;top:0;bottom:0;border-radius:7px}
+.busy{opacity:.55;transition:opacity .2s}
+@media(max-width:600px){.kpi:last-child{grid-column:1/-1}table{font-size:13px}th,td{padding:6px 4px}.mem{grid-template-columns:minmax(0,1fr) 60px;padding-left:8px}.hide-s{display:none}}
+</style>
+
+<header class="pad"><div class="wrap">
+  <h1>Proyección de derechos</h1>
+  <p class="sub">Polo Club · familias, hijos que cumplen 18 y recaudo de cuota de sostenimiento 2026–2036</p>
+  <p class="finding" id="finding">Calculando…</p>
+  <span class="demo">Prototipo con 120 familias ficticias. Ninguna persona es real.</span>
+</div></header>
+
+<main class="pad"><div class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="main">
+    <section class="card" id="chartCard">
+      <div class="chead">
+        <h2 id="chartTitle">Derechos activos</h2>
+        <div class="seg" id="metricSeg">
+          <button data-m="0" aria-pressed="true">Derechos</button>
+          <button data-m="1" aria-pressed="false">Personas que pagan</button>
+          <button data-m="2" aria-pressed="false">Recaudo anual</button>
+        </div>
+      </div>
+      <div class="fig" id="fig"><svg id="svg" role="img" aria-label="Gráfico de proyección"></svg></div>
+      <div class="leg" id="leg"></div>
+    </section>
+
+    <aside class="card ctrl" id="ctrl">
+      <h3>Escenario</h3>
+      <div class="presets">
+        <button class="btn" data-p="pes">Pesimista</button>
+        <button class="btn on" data-p="med">Medio</button>
+        <button class="btn" data-p="opt">Optimista</button>
+      </div>
+      <h3>Cuestiona los supuestos</h3>
+      <div id="sliders"></div>
+      <label class="chk"><input type="checkbox" id="aprender" checked> Aprender de los casos reales registrados</label>
+      <h3>Comparar</h3>
+      <div class="row">
+        <button class="btn pri" id="fijar">Fijar como base</button>
+        <button class="btn" id="quitar" hidden>Quitar base</button>
+      </div>
+      <small style="display:block;color:var(--mut);font-size:13px;margin-top:6px">Fija este escenario, cambia lo que quieras y verás la diferencia en el gráfico y en las cifras.</small>
+    </aside>
+  </div>
+
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" aria-selected="true" data-t="preguntar">¿A quién preguntar?</button>
+    <button role="tab" aria-selected="false" data-t="alertas">Alertas 18 años</button>
+    <button role="tab" aria-selected="false" data-t="familias">Familias</button>
+    <button role="tab" aria-selected="false" data-t="sens">¿Qué pesa más?</button>
+    <button role="tab" aria-selected="false" data-t="aprend">Aprendizaje</button>
+    <button role="tab" aria-selected="false" data-t="retro">Retroactividad</button>
+  </nav>
+
+  <section class="pane" id="p-preguntar">
+    <h2>A quién preguntar primero</h2>
+    <p class="note">Hijos y nietos sin respuesta, ordenados por cuánto cambiaría la proyección si supiéramos qué van a hacer: incertidumbre (p × (1 − p)) por lo que pagarían hasta 2036. Registra la respuesta y la proyección se recalcula.</p>
+    <div class="scroll"><table id="voiTable"></table></div>
+  </section>
+
+  <section class="pane" id="p-alertas" hidden>
+    <div class="grid2">
+      <div>
+        <h2>Cumplen 18 en los próximos 24 meses</h2>
+        <p class="note">Desde noviembre de 2026. Desde esa fecha deben afiliarse y pagar su tramo.</p>
+        <div class="scroll"><table id="t18"></table></div>
+      </div>
+      <div>
+        <h2>Cuántos cumplen 18 cada año</h2>
+        <p class="note">Hijos y nietos de 8 años o más. <span class="chip cM">Hombres</span> <span class="chip cF">Mujeres</span></p>
+        <div id="yearBars"></div>
+        <h2 style="margin-top:22px">Derechos en riesgo</h2>
+        <p class="note">Titular de 75 años o más, sin hijos afiliados y sin hijos menores que puedan entrar.</p>
+        <div class="scroll"><table id="tRiesgo"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="p-familias" hidden>
+    <h2>Familias por derecho</h2>
+    <p class="note">Cada derecho con su núcleo. Para los menores puedes marcar la respuesta de la familia: ✅ sí entra, ❌ no entra, ❓ sin preguntar (usa la probabilidad del escenario).</p>
+    <input type="search" id="q" placeholder="Buscar por apellido o número de derecho" style="width:min(100%,420px);margin-bottom:10px">
+    <div id="famList"></div>
+  </section>
+
+  <section class="pane" id="p-sens" hidden>
+    <h2>¿Qué supuesto pesa más en el recaudo de 2036?</h2>
+    <p class="note">Cada barra mueve un solo supuesto hacia arriba y hacia abajo, con los demás fijos. Las más largas son las que más vale la pena precisar. Con «Aprender» activo, hijos e hijas pesan menos porque ya manda el dato real registrado.</p>
+    <div id="tornado"></div>
+  </section>
+
+  <section class="pane" id="p-aprend" hidden>
+    <h2>Lo que dicen los casos reales</h2>
+    <p class="note">La probabilidad de cada grupo parte del supuesto del deslizador (con un peso de «casos imaginarios») y se corrige con los hijos e hijas que ya cumplieron 18 y entraron o no. Cuantos más casos se registren, más manda el dato real. Así se responde la pregunta 17.</p>
+    <div class="learn" id="learn"></div>
+  </section>
+
+  <section class="pane" id="p-retro" hidden>
+    <h2>Calculadora de retroactividad</h2>
+    <p class="note">Meses inactivo × cuota vigente de su categoría. Sin intereses ni multa, sin tiempo máximo (respuestas 22 a 24).</p>
+    <div class="calc">
+      <div class="card">
+        <div class="sl"><label for="rCat">Categoría al reingresar</label>
+          <select id="rCat" style="width:100%"><option value="100">Socio activo · 100 %</option><option value="50">Socio ausente / hijo 18–27 · 50 %</option><option value="75">Hijo 28–38 · 75 %</option><option value="12.5">Hijo ausente · 12,5 %</option><option value="170">Socio extranjero · 170 %</option></select></div>
+        <div class="sl"><label for="rMeses">Meses inactivo</label><input type="number" id="rMeses" value="18" min="0" max="600" style="width:100%"></div>
+        <div class="sl"><label for="rCuota">Cuota plena vigente (sin IVA)</label><input type="number" id="rCuota" value="1876200" step="100" style="width:100%"></div>
+        <label class="chk"><input type="checkbox" id="rIva"> Sumar IVA 19 % (por confirmar con contabilidad)</label>
+      </div>
+      <div class="card" style="background:var(--panel)">
+        <div style="color:var(--mut)">Debe pagar al reingresar</div>
+        <div class="big" id="rTotal">—</div>
+        <div id="rDet" style="color:var(--mut);margin-top:6px"></div>
+      </div>
+    </div>
+  </section>
+</div></main>
+
+<script>
+{
+const Y0=2026,NOWM=11,CUOTA0=1876200;
+const CAT={ACT:100,AUS:50,VIT:0,EXT:170,CON:60};
+const fmtN=n=>Math.round(n).toLocaleString('es-CO');
+const fmtM=n=>'$'+Math.round(n/1e6).toLocaleString('es-CO')+' M';
+const pct=x=>(Math.round(x*1000)/10).toLocaleString('es-CO')+' %';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- datos ficticios (semilla fija) ---------- */
+let sd=20261126;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const AP=['Arango','Botero','Cárdenas','Duque','Escobar','Fajardo','Gaitán','Herrera','Isaza','Jaramillo','Lleras','Mejía','Navarro','Ospina','Pardo','Quintero','Restrepo','Samper','Toro','Uribe','Vélez','Zuleta','Rengifo','Caro','Montoya','Salazar','Londoño','Holguín','Cabal','Echeverri'];
+const NM=['Andrés','Felipe','Santiago','Juan Pablo','Nicolás','Tomás','Martín','Alejandro','Sebastián','Mateo','Simón','Emilio','Joaquín','Esteban','Federico','Ricardo','Luis','Camilo'];
+const NF=['Camila','Valentina','Isabel','Mariana','Sofía','Luciana','Juliana','Antonia','Paula','Catalina','Laura','Manuela','Daniela','Gabriela','Teresa','Lucía'];
+const P=[],D=[];let pid=0;
+function person(o){o.id=pid++;o.f=null;P.push(o);return o}
+for(let n=1;n<=120;n++){
+  const r=rnd();let cat='ACT',age=40+Math.floor(rnd()*38);
+  if(n<=17){cat='VIT';age=76+Math.floor(rnd()*14)}else if(r<.06)cat='AUS';else if(r<.08)cat='EXT';else if(r<.09)cat='CON';
+  const ape=pick(AP)+' '+pick(AP),sx=rnd()<.9?'M':'F';
+  const d={num:n+20,cat,mem:[]};D.push(d);
+  const t=person({d:D.length-1,rel:'titular',sex:sx,by:Y0-age,bm:1+Math.floor(rnd()*12),name:(sx=='M'?pick(NM):pick(NF))+' '+ape,st:cat});
+  d.t=t.id;d.mem.push(t.id);
+  if(rnd()<.85){const c=person({d:D.length-1,rel:'conyuge',sex:sx=='M'?'F':'M',by:t.by+Math.floor(rnd()*7)-2,bm:1+Math.floor(rnd()*12),name:(sx=='M'?pick(NF):pick(NM))+' '+pick(AP),st:'CYG'});d.mem.push(c.id);d.c=c.id}
+  const nk=age<45?1+Math.floor(rnd()*3):Math.floor(rnd()*4.6);
+  for(let k=0;k<nk;k++){
+    const ka=Math.max(0,age-24-Math.floor(rnd()*16)),ks=rnd()<.5?'M':'F';
+    const h=person({d:D.length-1,rel:'hijo',sex:ks,by:Y0-ka,bm:1+Math.floor(rnd()*12),name:(ks=='M'?pick(NM):pick(NF))+' '+ape,parent:t.id,resp:'?'});
+    if(ka>=18){const j=rnd()<(ks=='M'?.74:.21);h.st=j?(rnd()<.22?'HAU':'HIJ'):'NO'}
+    else{h.st='MEN';const q=rnd();if(q<.06)h.resp='si';else if(q<.11)h.resp='no';else if(q<.14){h.resp='pc';h.pc=.8}}
+    d.mem.push(h.id);
+    if((h.st=='HIJ'||h.st=='HAU')&&ka>=29){
+      const nn=Math.floor(rnd()*3.2);
+      for(let g=0;g<nn;g++){const ga=Math.floor(rnd()*Math.min(18,ka-26)),gs=rnd()<.5?'M':'F';
+        const nt=person({d:D.length-1,rel:'nieto',sex:gs,by:Y0-ga,bm:1+Math.floor(rnd()*12),name:(gs=='M'?pick(NM):pick(NF))+' '+ape.split(' ')[0],parent:h.id,st:'MEN',resp:'?'});d.mem.push(nt.id)}
+    }
+  }
+}
+const ageNow=p=>Y0-p.by-(NOWM<p.bm?1:0);
+
+/* ---------- parámetros ---------- */
+const PRE={pes:{pHijo:.5,pHija:.05,retiro:.04,reing:.02,inc:.05,mort:1.15},med:{pHijo:.7,pHija:.15,retiro:.02,reing:.05,inc:.071,mort:1},opt:{pHijo:.85,pHija:.35,retiro:.01,reing:.08,inc:.09,mort:.9}};
+const S={...PRE.med,peso:4,nietoMin:8,min:110,H:10,sims:1000,metric:0,aprender:true,base:null};
+const SL=[
+ ['pHijo','Hijo entra a los 18',0,1,.01,v=>pct(v),'Para hijos y nietos sin respuesta.'],
+ ['pHija','Hija entra a los 18',0,1,.01,v=>pct(v),'El dato que no existe (pregunta 17). Muévelo y mira el efecto.'],
+ ['retiro','Retiro anual de socios',0,.12,.005,v=>pct(v),''],
+ ['reing','Reingreso anual',0,.3,.01,v=>pct(v),'Vuelven pagando el retroactivo.'],
+ ['inc','Incremento anual de la cuota',0,.15,.001,v=>pct(v),'Lo fija la junta. En 2026 fue 7,1 %.'],
+ ['mort','Ajuste de mortalidad',.6,1.6,.05,v=>'× '+v.toLocaleString('es-CO'),''],
+ ['min','Mínimo de derechos activos',80,125,1,v=>fmtN(v),'Por debajo de este número la junta debe tomar medidas.']];
+document.getElementById('sliders').innerHTML=SL.map(([k,l,a,b,s,,h])=>`<div class="sl"><label for="s-${k}"><span>${l}</span><output id="o-${k}"></output></label><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}">${h?`<small>${h}</small>`:''}</div>`).join('');
+function syncSliders(){SL.forEach(([k,,,,,f])=>{document.getElementById('s-'+k).value=S[k];document.getElementById('o-'+k).textContent=f(S[k])})}
+
+/* ---------- reglas ---------- */
+const tramo=a=>a<18?0:a<28?50:a<39?75:100;
+const cuota=y=>CUOTA0*Math.pow(1+S.inc,y-Y0);
+const YRS=()=>Array.from({length:S.H+1},(_,i)=>Y0+i);
+function factor(p,y){ // fracción de cuota plena pagada en el año si está activo
+  if(p.rel=='titular')return CAT[p.st]/100;
+  if(p.st=='HAU')return .125;
+  let s=0;for(let m=1;m<=12;m++){const a=y-p.by-(m<p.bm?1:0);s+=tramo(a)}return s/1200;
+}
+function obs(){const o={M:[0,0],F:[0,0]};P.forEach(p=>{if(p.rel=='hijo'&&p.st!='MEN'){o[p.sex][1]++;if(p.st!='NO')o[p.sex][0]++}});return o}
+function groupP(sex){const pr=sex=='M'?S.pHijo:S.pHija;if(!S.aprender)return pr;const [k,n]=obs()[sex];return (pr*S.peso+k)/(S.peso+n)}
+function pOf(p){if(p.resp=='si')return 1;if(p.resp=='no')return 0;if(p.resp=='pc')return p.pc;return groupP(p.sex)}
+const qx=(a,sex)=>{const mu=.00005*Math.exp(.088*a)*(sex=='F'?.6:1)*S.mort;return 1-Math.exp(-mu)};
+const eligible=p=>p.st=='MEN'&&ageNow(p)<18&&(p.rel=='hijo'||(p.rel=='nieto'&&ageNow(p)>=S.nietoMin));
+
+/* ---------- motor Monte Carlo ---------- */
+function simulate(sims,seed){
+  const yrs=YRS(),NY=yrs.length,N=P.length;
+  const F=P.map(p=>yrs.map(y=>factor(p,y))),C=yrs.map(cuota),PR=P.map(pOf);
+  const out=[0,1,2].map(()=>Array.from({length:NY},()=>new Float64Array(sims)));
+  let s=seed>>>0||1;const R=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const alive=new Uint8Array(N),act=new Uint8Array(N),dec=new Uint8Array(N);
+  for(let k=0;k<sims;k++){
+    for(let i=0;i<N;i++){const p=P[i];alive[i]=1;act[i]=(p.rel=='titular'||p.st=='HIJ'||p.st=='HAU')?1:0;dec[i]=p.st=='MEN'?0:1}
+    const dst=D.map(()=>0),hold=D.map(d=>d.t),hpct=D.map(d=>CAT[d.cat]/100),ret=D.map(()=>0),nomin=D.map(()=>0);
+    for(let yi=0;yi<NY;yi++){
+      const y=yrs[yi];let nd=0,np=0,rev=0;
+      for(let di=0;di<D.length;di++){
+        const d=D[di];
+        if(yi>0){
+          if(dst[di]==1){if(R()<S.reing){dst[di]=0;rev+=(y-ret[di])*12*C[yi]*hpct[di]}}
+          else if(dst[di]==0){
+            const h=hold[di],hp=P[h];
+            if(R()<qx(y-hp.by,hp.sex)){alive[h]=0;act[h]=0;
+              let heir=-1;for(const m of d.mem){const q=P[m];if(m!=h&&alive[m]&&act[m]&&(q.rel=='hijo'||q.rel=='nieto')){heir=m;break}}
+              if(heir>=0){hold[di]=heir;hpct[di]=1}
+              else if(d.c!=null&&alive[d.c]&&hp.rel=='titular'){hold[di]=d.c;hpct[di]=S.viu||0;act[d.c]=1}
+              else dst[di]=2;
+            }else if(hpct[di]>0&&R()<S.retiro){let kid=false;for(const m of d.mem){const q=P[m];if(m!=h&&act[m]&&(q.rel=='hijo'||q.rel=='nieto')){kid=true;break}}if(kid){hpct[di]=0;nomin[di]=1}else{dst[di]=1;ret[di]=y}}
+          }
+          for(const m of d.mem){
+            if(m==hold[di]||!alive[m])continue;const q=P[m];
+            if(R()<qx(y-q.by,q.sex)){alive[m]=0;act[m]=0;continue}
+            if(act[m]&&q.rel!='conyuge'&&R()<S.retiro)act[m]=0;
+            if(!dec[m]&&y-q.by>=18&&eligible(q)){dec[m]=1;
+              const ok=dst[di]==0&&!nomin[di]&&(q.rel=='hijo'||act[q.parent]);act[m]=ok&&R()<PR[m]?1:0}
+          }
+        }
+        if(dst[di]==0){nd++;
+          if(hpct[di]>0){np++;rev+=hpct[di]*12*C[yi]}
+          for(const m of d.mem){if(m!=hold[di]&&act[m]&&P[m].rel!='conyuge'){const f=F[m][yi];if(f>0){np++;rev+=f*12*C[yi]}}}
+        }
+      }
+      out[0][yi][k]=nd;out[1][yi][k]=np;out[2][yi][k]=rev;
+    }
+  }
+  const q=(a,p)=>a[Math.min(a.length-1,Math.floor(p*a.length))];
+  const res=out.map(M=>M.map(a=>{const b=Float64Array.from(a).sort();let m=0;for(const v of a)m+=v;return{p10:q(b,.1),p50:q(b,.5),p90:q(b,.9),mean:m/a.length}}));
+  res.below=out[0].map(a=>{let c=0;for(const v of a)if(v<S.min)c++;return c/a.length});
+  return res;
+}
+
+/* ---------- gráfico ---------- */
+const svg=document.getElementById('svg'),fig=document.getElementById('fig');let RES=null;
+const TITLES=['Derechos activos','Personas que pagan cuota','Recaudo anual de cuota, en millones (sin IVA)'];
+function draw(){
+  if(!RES)return;const W=fig.clientWidth,H=fig.clientHeight,m=S.metric,r=RES[m],yrs=YRS();
+  const ml=m==2?78:44,mr=W<520?56:80,mt=16,mb=30;
+  let lo=Math.min(...r.map(v=>v.p10)),hi=Math.max(...r.map(v=>v.p90));
+  if(m==0){lo=Math.min(lo,S.min);hi=Math.max(hi,S.min)}
+  if(S.base){lo=Math.min(lo,...S.base[m]);hi=Math.max(hi,...S.base[m])}
+  const pad=(hi-lo)*.08||1;lo=Math.max(0,lo-pad);hi+=pad;const raw=(hi-lo)/5,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  const X=i=>ml+(W-ml-mr)*i/(yrs.length-1),Y=v=>mt+(H-mt-mb)*(1-(v-lo)/(hi-lo));
+  const fmt=v=>m==2?fmtM(v):fmtN(v);
+  let g='';
+  for(let v=lo;v<=hi+st/2;v+=st){const yy=Y(v);g+=`<line x1="${ml}" x2="${W-mr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${ml-6}" y="${yy+4}" text-anchor="end">${m==2?Math.round(v/1e6).toLocaleString('es-CO'):Math.round(v)}</text>`}
+  yrs.forEach((y,i)=>{if(W<520&&i%2)return;g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${y}</text>`});
+  const band=r.map((v,i)=>`${X(i)},${Y(v.p90)}`).join(' ')+' '+r.map((v,i)=>`${X(i)},${Y(v.p10)}`).reverse().join(' ');
+  g+=`<polygon points="${band}" fill="var(--band)" opacity=".55"/>`;
+  if(m==0){const ym=Y(S.min);g+=`<line x1="${ml}" x2="${W-mr}" y1="${ym}" y2="${ym}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5"/><text x="${ml+6}" y="${ym-6}" style="fill:var(--red)">Mínimo ${S.min}</text>`}
+  if(S.base){g+=`<polyline points="${S.base[m].map((v,i)=>`${X(i)},${Y(v)}`).join(' ')}" fill="none" stroke="var(--lea)" stroke-width="2.5" stroke-dasharray="3 4"/>`}
+  g+=`<polyline points="${r.map((v,i)=>`${X(i)},${Y(v.p50)}`).join(' ')}" fill="none" stroke="var(--turf)" stroke-width="3.5" stroke-linejoin="round"/>`;
+  r.forEach((v,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(v.p50)}" r="3.5" fill="var(--turf)"><title>${yrs[i]}: ${fmt(v.p50)} (P10 ${fmt(v.p10)} · P90 ${fmt(v.p90)})</title></circle>`});
+  const L=r[r.length-1];g+=`<text x="${W-mr+8}" y="${Y(L.p50)+4}" style="fill:var(--ink);font-weight:600">${m==2?Math.round(L.p50/1e6).toLocaleString('es-CO')+' M':Math.round(L.p50)}</text>`;
+  svg.innerHTML=g;
+  document.getElementById('chartTitle').textContent=TITLES[m];
+  document.getElementById('leg').innerHTML=`<span><i style="background:var(--turf);height:4px"></i>Lo más probable (P50)</span><span><i style="background:var(--band)"></i>8 de cada 10 futuros caen aquí (P10–P90)</span>${m==0?'<span><i style="background:var(--red);height:3px"></i>Mínimo</span>':''}${S.base?'<span><i style="background:var(--lea);height:3px"></i>Escenario base fijado</span>':''}`;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+/* ---------- cifras ---------- */
+function render(){
+  const yrs=YRS(),last=yrs.length-1,r=RES;
+  const crit=r.below.findIndex(v=>v>=.5),pmin=r.below[last];
+  const kp=(l,v,rg,dl)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="r">${rg}</div>${dl||''}</div>`;
+  const dl=(m,f)=>{if(!S.base)return'';const d=r[m][last].p50-S.base[m][last];return`<div class="d ${d>=0?'up':'dn'}">${d>=0?'+':'−'}${f(Math.abs(d))} vs. base</div>`};
+  document.getElementById('kpis').innerHTML=
+    kp('Derechos activos hoy',fmtN(r[0][0].p50),'2026')+
+    kp('Derechos activos 2036',fmtN(r[0][last].p50),`entre ${fmtN(r[0][last].p10)} y ${fmtN(r[0][last].p90)}`,dl(0,fmtN))+
+    kp('Personas que pagan 2036',fmtN(r[1][last].p50),`hoy ${fmtN(r[1][0].p50)}`,dl(1,fmtN))+
+    kp('Recaudo 2036',fmtM(r[2][last].p50),`hoy ${fmtM(r[2][0].p50)}`,dl(2,fmtM))+
+    kp('Riesgo bajo el mínimo 2036',pct(pmin),crit>=0?`año crítico ${yrs[crit]}`:'sin año crítico');
+  const f=document.getElementById('finding');
+  f.innerHTML=crit>=0?`Con estos supuestos, desde <b>${yrs[crit]}</b> es más probable estar por debajo de ${S.min} derechos que por encima. En 2036 quedarían cerca de <b>${fmtN(r[0][last].p50)}</b>.`
+   :pmin>.1?`Con estos supuestos el club se mantiene por encima de ${S.min} derechos, pero hay <b>${pct(pmin)}</b> de probabilidad de bajar del mínimo en 2036.`
+   :`Con estos supuestos el club se mantiene por encima de ${S.min} derechos hasta 2036. Lo más probable es terminar con <b>${fmtN(r[0][last].p50)}</b>.`;
+  draw();renderVOI();renderLearn();
+}
+let tmr=0;function run(){document.getElementById('chartCard').classList.add('busy');clearTimeout(tmr);tmr=setTimeout(()=>{RES=simulate(S.sims,7);render();document.getElementById('chartCard').classList.remove('busy');tornadoDirty=true;if(cur=='sens')renderTornado()},60)}
+
+/* ---------- ¿a quién preguntar? ---------- */
+function valueIfJoins(p){let s=0;YRS().forEach(y=>{if(y>Y0)s+=factor(p,y)*12*cuota(y)});return s}
+function respBtns(p){return`<span class="resp" data-id="${p.id}"><button data-r="si" class="${p.resp=='si'?'on':''}" title="Confirmado sí">✓</button><button data-r="no" class="no ${p.resp=='no'?'on':''}" title="Confirmado no">✕</button><button data-r="?" class="${p.resp=='?'||p.resp=='pc'?'on':''}" title="Sin preguntar">?</button></span>`}
+function renderVOI(){
+  const rows=P.filter(p=>eligible(p)&&p.by+18<=Y0+S.H).map(p=>{const v=valueIfJoins(p),pr=pOf(p);return{p,v,pr,imp:pr*(1-pr)*v}}).filter(o=>o.v>0).sort((a,b)=>b.imp-a.imp).slice(0,20);
+  document.getElementById('voiTable').innerHTML=`<thead><tr><th>Nombre</th><th>Sexo</th><th class="n">Edad</th><th class="hide-s">Familia</th><th class="n">Cumple 18</th><th class="n">Prob.</th><th class="n hide-s">Si entra, paga hasta 2036</th><th>Respuesta</th></tr></thead><tbody>`+
+  rows.map(({p,v,pr})=>`<tr><td>${esc(p.name)}${p.rel=='nieto'?' <span class="chip cM">nieto</span>':''}</td><td><span class="chip c${p.sex}">${p.sex=='M'?'Hombre':'Mujer'}</span></td><td class="n">${ageNow(p)}</td><td class="hide-s">Derecho ${D[p.d].num} · ${esc(P[D[p.d].t].name.split(' ').slice(-2).join(' '))}</td><td class="n">${p.by+18}</td><td class="n">${pct(pr)}</td><td class="n hide-s">${fmtM(v)}</td><td>${respBtns(p)}</td></tr>`).join('')+'</tbody>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.resp button');if(!b)return;const p=P[+b.parentElement.dataset.id];p.resp=b.dataset.r;run();renderFam();renderAlerts()});
+
+/* ---------- alertas ---------- */
+function renderAlerts(){
+  const lim=Y0*12+NOWM+24,list=P.filter(p=>eligible(p)).map(p=>({p,t:(p.by+18)*12+p.bm})).filter(o=>o.t>=Y0*12+NOWM&&o.t<=lim).sort((a,b)=>a.t-b.t);
+  const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  document.getElementById('t18').innerHTML=`<thead><tr><th>Cumple 18</th><th>Nombre</th><th>Sexo</th><th class="hide-s">Hijo de</th><th class="n">Prob.</th></tr></thead><tbody>`+list.map(({p})=>`<tr><td style="white-space:nowrap">${MES[p.bm-1]} ${p.by+18}</td><td>${esc(p.name)}</td><td><span class="chip c${p.sex}">${p.sex=='M'?'H':'M'}</span></td><td class="hide-s">${esc(P[p.parent].name)} · der. ${D[p.d].num}</td><td class="n">${pct(pOf(p))}</td></tr>`).join('')+'</tbody>';
+  const yrs=YRS().slice(1),cnt=yrs.map(y=>{const a=P.filter(p=>eligible(p)&&p.by+18==y);return[a.filter(p=>p.sex=='M').length,a.filter(p=>p.sex=='F').length]}),mx=Math.max(...cnt.map(c=>c[0]+c[1]),1);
+  document.getElementById('yearBars').innerHTML=yrs.map((y,i)=>`<div class="yb"><span>${y}</span><div class="s"><span style="width:${cnt[i][0]/mx*100}%;background:var(--turf)"></span><span style="width:${cnt[i][1]/mx*100}%;background:var(--lea)"></span></div><span style="white-space:nowrap">${cnt[i][0]} H · ${cnt[i][1]} M</span></div>`).join('');
+  const risk=D.filter(d=>{const t=P[d.t];return ageNow(t)>=75&&!d.mem.some(m=>{const q=P[m];return q.rel=='hijo'&&(q.st=='HIJ'||q.st=='HAU'||(q.st=='MEN'&&pOf(q)>0))})});
+  document.getElementById('tRiesgo').innerHTML=`<thead><tr><th class="n">Derecho</th><th>Titular</th><th class="n">Edad</th><th>Categoría</th></tr></thead><tbody>`+risk.map(d=>`<tr><td class="n">${d.num}</td><td>${esc(P[d.t].name)}</td><td class="n">${ageNow(P[d.t])}</td><td>${d.cat}</td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- familias ---------- */
+const ST={ACT:'Activo',AUS:'Ausente',VIT:'Vitalicio',EXT:'Extranjero',CON:'Concurrente',CYG:'Cónyuge',HIJ:'Afiliado',HAU:'Hijo ausente',NO:'No ingresó',MEN:'Menor'};
+function renderFam(){
+  const q=(document.getElementById('q').value||'').toLowerCase();
+  document.getElementById('famList').innerHTML=D.filter(d=>!q||String(d.num)==q||d.mem.some(m=>P[m].name.toLowerCase().includes(q))).map(d=>{const t=P[d.t],kids=d.mem.filter(m=>P[m].rel!='titular'&&P[m].rel!='conyuge').length;
+    return`<details class="fam"><summary><b>Derecho ${d.num}</b><span>${esc(t.name)}</span><span class="chip cM">${ST[d.cat]}</span><span style="color:var(--mut);font-size:13px">${kids} hijos y nietos</span></summary>`+
+    d.mem.map(m=>{const p=P[m];return`<div class="mem"><span>${esc(p.name)} <span style="color:var(--mut);font-size:13px">· ${p.rel}</span></span><span>${ageNow(p)} años</span><span class="hide-s">${ST[p.st]||p.st}</span><span>${p.st=='MEN'?respBtns(p)+' <span style="font-size:13px;color:var(--mut)">'+pct(pOf(p))+'</span>':''}</span></div>`}).join('')+'</details>'}).join('');
+}
+document.getElementById('q').addEventListener('input',renderFam);
+
+/* ---------- aprendizaje ---------- */
+function renderLearn(){
+  const o=obs();document.getElementById('learn').innerHTML=[['M','Hijos',S.pHijo],['F','Hijas',S.pHija]].map(([s,l,pr])=>{const[k,n]=o[s],post=(pr*S.peso+k)/(S.peso+n);
+    return`<div class="card"><div style="font:700 17px Archivo,sans-serif">${l}</div><div class="big">${pct(S.aprender?post:pr)}</div><div style="color:var(--mut);font-size:14px">Supuesto inicial ${pct(pr)} (peso ${S.peso} casos) + <b style="color:var(--ink)">${k} de ${n}</b> que ya cumplieron 18 entraron (${pct(n?k/n:0)}).</div>
+    <div class="meter"><span style="left:0;width:${(S.aprender?post:pr)*100}%;background:${s=='M'?'var(--turf)':'var(--lea)'}"></span></div><div style="font-size:13px;color:var(--mut)">El dato real pesa ${pct(n/(n+S.peso))} en esta cifra.</div></div>`}).join('')+
+    `<div class="card" style="background:var(--panel)"><div style="font:700 17px Archivo,sans-serif">Cómo se calcula</div><p style="margin:.4rem 0 0;font-size:14px">p = (supuesto × peso + entraron) ÷ (peso + casos). Es un modelo Beta-Binomial: con pocos casos manda el supuesto; con muchos, el dato. Desmarca «Aprender» para usar solo el deslizador.</p></div>`;
+}
+
+/* ---------- sensibilidad ---------- */
+let tornadoDirty=true;
+function renderTornado(){
+  if(!tornadoDirty)return;tornadoDirty=false;const el=document.getElementById('tornado');el.textContent='Calculando…';
+  setTimeout(()=>{const last=S.H,base=simulate(300,11)[2][last].mean;
+    const items=[['pHija','Hijas que entran',.1],['pHijo','Hijos que entran',.1],['retiro','Retiro anual',.01],['reing','Reingreso anual',.03],['inc','Incremento de cuota',.02],['mort','Mortalidad',.2]].map(([k,l,dv])=>{const o=S[k];
+      S[k]=Math.max(0,o-dv);const a=simulate(300,11)[2][last].mean;S[k]=o+dv;const b=simulate(300,11)[2][last].mean;S[k]=o;return{l,dv:k=='mort'?'± '+dv.toLocaleString('es-CO'):'± '+pct(dv),a:a-base,b:b-base}}).sort((x,y)=>Math.max(Math.abs(y.a),Math.abs(y.b))-Math.max(Math.abs(x.a),Math.abs(x.b)));
+    const mx=Math.max(...items.map(i=>Math.max(Math.abs(i.a),Math.abs(i.b))),1);
+    el.innerHTML=`<p class="note">Recaudo esperado 2036 en este escenario: <b style="color:var(--ink)">${fmtM(base)}</b></p>`+items.map(i=>{const lo=Math.min(i.a,i.b),hi=Math.max(i.a,i.b);
+      return`<div style="display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:14px"><span>${i.l} <span style="color:var(--mut);white-space:nowrap">${i.dv}</span></span><div style="position:relative;height:26px;background:var(--panel);border-radius:4px"><span style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--ink)"></span><span style="position:absolute;top:4px;bottom:4px;left:${50+Math.min(0,lo)/mx*48}%;width:${Math.abs(Math.min(0,lo))/mx*48}%;background:var(--red);border-radius:3px"></span><span style="position:absolute;top:4px;bottom:4px;left:50%;width:${Math.max(0,hi)/mx*48}%;background:var(--turf);border-radius:3px"></span></div><span></span><span style="font-size:13px;color:var(--mut);margin-top:-6px">${lo<0?'−'+fmtM(-lo):'+'+fmtM(lo)} a ${hi<0?'−'+fmtM(-hi):'+'+fmtM(hi)}</span></div>`}).join('');
+  },30);
+}
+
+/* ---------- retroactividad ---------- */
+function retro(){const pc=+document.getElementById('rCat').value/100,m=+document.getElementById('rMeses').value||0,c=+document.getElementById('rCuota').value||0,iva=document.getElementById('rIva').checked;
+  const b=m*c*pc,t=iva?b*1.19:b;document.getElementById('rTotal').textContent='$'+fmtN(t);
+  document.getElementById('rDet').textContent=`${m} meses × $${fmtN(c*pc)} por mes${iva?' + IVA 19 %':''}`}
+['rCat','rMeses','rCuota','rIva'].forEach(i=>document.getElementById(i).addEventListener('input',retro));
+
+/* ---------- controles ---------- */
+SL.forEach(([k])=>document.getElementById('s-'+k).addEventListener('input',e=>{S[k]=+e.target.value;syncSliders();document.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('on'));run();if(k!='min'&&k!='inc')renderAlerts()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{Object.assign(S,PRE[b.dataset.p]);document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x==b));syncSliders();run();renderAlerts()}));
+document.getElementById('aprender').addEventListener('change',e=>{S.aprender=e.target.checked;run();renderAlerts();renderFam()});
+document.querySelectorAll('#metricSeg button').forEach(b=>b.addEventListener('click',()=>{S.metric=+b.dataset.m;document.querySelectorAll('#metricSeg button').forEach(x=>x.setAttribute('aria-pressed',x==b));draw()}));
+document.getElementById('fijar').addEventListener('click',()=>{S.base=RES.map(r=>r.map(v=>v.p50));document.getElementById('quitar').hidden=false;render()});
+document.getElementById('quitar').addEventListener('click',()=>{S.base=null;document.getElementById('quitar').hidden=true;render()});
+let cur='preguntar';
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x==b));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!='p-'+cur);if(cur=='sens')renderTornado()}));
+
+syncSliders();renderAlerts();renderFam();retro();run();
+}
+</script>

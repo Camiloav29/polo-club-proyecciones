@@ -1,0 +1,6 @@
+numero_derecho,parentesco,tipo_documento,documento,nombres,apellidos,sexo,fecha_nacimiento,documento_padre,categoria_actual,fecha_ingreso,practica_polo,respuesta_familia,probabilidad,correo,telefono
+63,titular,CC,00000001,NOMBRE,APELLIDO EJEMPLO,M,1958-04-12,,ACT,1990-01-01,si,,,correo@ejemplo.com,3000000000
+63,conyuge,CC,00000002,NOMBRE,APELLIDO EJEMPLO,F,1961-09-30,00000001,CYG,1990-01-01,no,,,,
+63,hijo,CC,00000003,NOMBRE,APELLIDO EJEMPLO,M,1995-02-03,00000001,HAU,2013-02-03,si,,,,
+63,hijo,TI,00000004,NOMBRE,APELLIDO EJEMPLO,F,2010-07-21,00000001,MEN,,no,sin_preguntar,,,
+63,nieto,TI,00000005,NOMBRE,APELLIDO EJEMPLO,M,2017-11-05,00000003,MEN,,no,personalizado,0.8,,
