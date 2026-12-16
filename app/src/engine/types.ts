@@ -98,4 +98,19 @@ export interface Resultado {
   probBajoMinimo: number[];
   /** Primer año con probabilidad ≥ 50 % de estar bajo el mínimo */
   anioCritico: number | null;
+  /** Movimientos esperados (promedio de las simulaciones) en cada año */
+  eventos: EventosAnio[];
+}
+
+export interface EventosAnio {
+  /** Jóvenes que entran al cumplir 18 */
+  ingresos: number;
+  /** Socios o hijos afiliados que se retiran */
+  retiros: number;
+  /** Fallecimientos de titulares o afiliados */
+  fallecimientos: number;
+  /** Derechos que vuelven pagando retroactivo */
+  reingresos: number;
+  /** Derechos que se devuelven al club (retiro o sin heredero) */
+  devueltos: number;
 }

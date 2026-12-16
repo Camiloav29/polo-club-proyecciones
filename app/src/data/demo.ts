@@ -65,6 +65,6 @@ export function clubDemo(anioBase = 2026): Club {
 
 export const fuenteDemo: FuenteDatos = {
   nombre: 'Datos ficticios de demostración',
-  cargarClub: async () => clubDemo(),
+  cargarClub: async () => clubDemo(new Date().getFullYear()),
   guardarRespuesta: async () => { /* en demo no se guarda */ },
 };

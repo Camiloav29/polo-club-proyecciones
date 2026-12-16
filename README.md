@@ -19,6 +19,8 @@ npm test         # pruebas del motor de proyección
 npm run build    # versión final en app/dist
 ```
 
+La pantalla principal es el **Resumen del año** (por defecto, el año siguiente): quién cumple 18, quién cambia de tramo, retiros esperados y derechos a vigilar. Desde el menú lateral se llega a la proyección con escenarios (de 1 a 20 años), la tabla año por año descargable en Excel y la guía «Cómo funciona».
+
 Por ahora usa **120 familias ficticias**. Cuando llegue el Excel con la información real, se carga en SharePoint (ver `docs/SHAREPOINT.md`).
 
 ## Qué hay en el repositorio

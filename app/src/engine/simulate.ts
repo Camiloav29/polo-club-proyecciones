@@ -1,4 +1,4 @@
-import type { Banda, Club, Parametros, Persona, Resultado } from './types';
+import type { Banda, Club, EventosAnio, Parametros, Persona, Resultado } from './types';
 import { anios, cuotaMensual, esElegible, factorAnual, probabilidadMuerte, probabilidadPersona } from './rules';
 
 /** Generador pseudoaleatorio con semilla (mulberry32): mismo azar entre escenarios. */
@@ -34,6 +34,7 @@ export function simular(club: Club, p: Parametros): Resultado {
   const R = crearAzar(p.semilla);
 
   const series = [0, 1, 2].map(() => Array.from({ length: NY }, () => new Float64Array(sims)));
+  const ev = { ingresos: new Float64Array(NY), retiros: new Float64Array(NY), fallecimientos: new Float64Array(NY), reingresos: new Float64Array(NY), devueltos: new Float64Array(NY) };
   const vivo = new Uint8Array(N), activo = new Uint8Array(N), decidido = new Uint8Array(N);
   const estado = new Uint8Array(D), titular = new Int32Array(D), pct = new Float64Array(D), anioRetiro = new Int32Array(D), sinMenores = new Uint8Array(D);
 
@@ -58,7 +59,7 @@ export function simular(club: Club, p: Parametros): Resultado {
         if (yi > 0) {
           if (estado[d] === RETIRADO) {
             if (R() < p.reingresoAnual) {
-              estado[d] = ACTIVO;
+              estado[d] = ACTIVO; ev.reingresos[yi]++;
               // retroactivo con la tarifa actual, sin intereses
               const pc = pct[d] === SEGUN_TRAMO ? 1 : pct[d];
               recaudo += (y - anioRetiro[d]) * C[yi] * pc;
@@ -66,7 +67,7 @@ export function simular(club: Club, p: Parametros): Resultado {
           } else if (estado[d] === ACTIVO) {
             const h = titular[d], hp = club.personas[h];
             if (R() < probabilidadMuerte(y - hp.anioNacimiento, hp.sexo, p)) {
-              vivo[h] = 0; activo[h] = 0;
+              vivo[h] = 0; activo[h] = 0; ev.fallecimientos[yi]++;
               let heredero = -1;
               for (const m of der.miembros) {
                 if (m !== h && vivo[m] && activo[m] && esDescendiente(club.personas[m])) { heredero = m; break; }
@@ -74,28 +75,33 @@ export function simular(club: Club, p: Parametros): Resultado {
               if (heredero >= 0) { titular[d] = heredero; pct[d] = p.herederoPaga100 ? 1 : SEGUN_TRAMO; }
               else if (der.conyugeId !== undefined && vivo[der.conyugeId] && hp.parentesco === 'titular') {
                 titular[d] = der.conyugeId; pct[d] = p.porcentajeViuda / 100; activo[der.conyugeId] = 1;
-              } else estado[d] = DEVUELTO;
+              } else { estado[d] = DEVUELTO; ev.devueltos[yi]++; }
             } else if (pct[d] !== 0 && R() < p.retiroAnual) {
               let hijoAfiliado = false;
               for (const m of der.miembros) {
                 if (m !== h && activo[m] && esDescendiente(club.personas[m])) { hijoAfiliado = true; break; }
               }
               // con hijo afiliado el derecho sigue (el hijo ya está aparte); los menores quedan inactivos
+              ev.retiros[yi]++;
               if (hijoAfiliado) { pct[d] = 0; sinMenores[d] = 1; }
-              else { estado[d] = RETIRADO; anioRetiro[d] = y; }
+              else { estado[d] = RETIRADO; anioRetiro[d] = y; ev.devueltos[yi]++; }
             }
           }
 
           for (const m of der.miembros) {
             if (m === titular[d] || !vivo[m]) continue;
             const per = club.personas[m];
-            if (R() < probabilidadMuerte(y - per.anioNacimiento, per.sexo, p)) { vivo[m] = 0; activo[m] = 0; continue; }
-            if (activo[m] && per.parentesco !== 'conyuge' && R() < p.retiroAnual) activo[m] = 0;
+            if (R() < probabilidadMuerte(y - per.anioNacimiento, per.sexo, p)) {
+              if (activo[m] && per.parentesco !== 'conyuge') ev.fallecimientos[yi]++;
+              vivo[m] = 0; activo[m] = 0; continue;
+            }
+            if (activo[m] && per.parentesco !== 'conyuge' && R() < p.retiroAnual) { activo[m] = 0; ev.retiros[yi]++; }
             if (!decidido[m] && y - per.anioNacimiento >= 18 && ELIG[m]) {
               decidido[m] = 1;
               const puede = estado[d] === ACTIVO && !sinMenores[d] &&
                 (per.parentesco === 'hijo' || (per.padreId !== undefined && activo[per.padreId] === 1));
               activo[m] = puede && R() < PR[m] ? 1 : 0;
+              if (activo[m]) ev.ingresos[yi]++;
             }
           }
         }
@@ -131,6 +137,10 @@ export function simular(club: Club, p: Parametros): Resultado {
     recaudo: series[2].map(banda),
     probBajoMinimo,
     anioCritico: ic >= 0 ? yrs[ic] : null,
+    eventos: yrs.map((_, i): EventosAnio => ({
+      ingresos: ev.ingresos[i] / sims, retiros: ev.retiros[i] / sims, fallecimientos: ev.fallecimientos[i] / sims,
+      reingresos: ev.reingresos[i] / sims, devueltos: ev.devueltos[i] / sims,
+    })),
   };
 }
 

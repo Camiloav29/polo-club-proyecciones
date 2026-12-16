@@ -124,3 +124,25 @@ describe('simulación', () => {
     expect(lista[0].persona.sexo).toBe('F');
   });
 });
+
+describe('eventos del año', () => {
+  it('cuenta al hijo que entra a los 18 en los movimientos esperados', () => {
+    const club = familia([{ anioNacimiento: 2010, mesNacimiento: 3, respuesta: 'si' }]);
+    const r = simular(club, fijo());
+    expect(r.eventos[r.anios.indexOf(2028)].ingresos).toBe(1);
+    expect(r.eventos[r.anios.indexOf(2027)].ingresos).toBe(0);
+  });
+
+  it('lista quién cumple 18 y quién cambia de tramo en el año', async () => {
+    const { eventosDelAnio } = await import('./eventos');
+    const club = familia([
+      { anioNacimiento: 2009, mesNacimiento: 5, sexo: 'F' },
+      { estado: 'HIJ', anioNacimiento: 1999, mesNacimiento: 8 },
+    ]);
+    const e = eventosDelAnio(club, fijo(), 2027);
+    expect(e.cumplen18).toHaveLength(1);
+    expect(e.cumplen18[0].mes).toBe(5);
+    expect(e.cambiosTramo).toHaveLength(1);
+    expect(e.cambiosTramo[0]).toMatchObject({ edad: 28, antes: 50, despues: 75 });
+  });
+});
